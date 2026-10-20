@@ -10,26 +10,39 @@ import { Ideas } from './ideas/ideas';
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <div className="body bg-dark text-light">
-        <header className="container-fluid">
-          <nav className="navbar fixed-top navbar-dark">
-            <div className="navbar-brand">Date Generator<sup>&reg;</sup></div>
-            <menu className="navbar-nav">
-              <li className="nav-item">
-                <NavLink className="nav-link" to="">Login</NavLink>
-              </li>
-              <li className="nav-item">
-                <NavLink className="nav-link" to="friends">Friends</NavLink>
-              </li>
-              <li className="nav-item">
-                <NavLink className="nav-link" to="generator">Generator</NavLink>
-              </li>
-              <li className="nav-item">
-                <NavLink className="nav-link" to="ideas">Saved Ideas</NavLink>
-              </li>
-            </menu>
-          </nav>
+    <BrowserRouter> 
+      <div className="body">
+        <header className="app-header">
+          <div className="header-container">
+            <div className="brand">
+              <span className="brand-icon">❤️</span>
+              <span className="brand-text">Date Generator</span>
+            </div>
+            <nav>
+              <ul className="nav-links">
+                <li>
+                  <NavLink to="/" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
+                    Login
+                  </NavLink>
+                </li>
+                <li>
+                  <NavLink to="/friends" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
+                    Friends
+                  </NavLink>
+                </li>
+                <li>
+                  <NavLink to="/generator" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
+                    Generator
+                  </NavLink>
+                </li>
+                <li>
+                  <NavLink to="/ideas" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
+                    Saved Ideas
+                  </NavLink>
+                </li>
+              </ul>
+            </nav>
+          </div>
         </header>
 
         <Routes>
@@ -47,7 +60,7 @@ export default function App() {
           </div>
         </footer>
       </div>
-    </BrowserRouter>
+    </BrowserRouter> 
   );
 }
 
