@@ -9,7 +9,7 @@ export function Login() {
           <form method="get" action="generator.html">
 
             <div className="mb-3">
-              <label htmlFor="user-email" className="formlabel text-muted small fw-semibold">
+              <label htmlFor="user-email" className="form-label text-muted small fw-semibold">
                 Email address
               </label>
               <div className="input-group custom-input-group">
@@ -31,18 +31,20 @@ export function Login() {
               <div classNam="input-group custom-input-group">
                 <span className="input-group-text">🔒</span>
                 <input
-                id="user-password"
-                className="form-control"
-                type="password"
-                placeholder="......."
-                required
+                  id="user-password"
+                  className="form-control"
+                  type="password"
+                  placeholder="......."
+                  required
                 />
               </div>
             </div>
             
-            <div className="d-grid gap-2">
-              <button type="submit" className="btn btn-primary">Login</button>
-              <button type="button" className="btn btn-outline-light">Create</button>
+            <button type="submit" className="btn btn-primary w-100 py-2 fw-semibold btn-login">Login</button>
+            
+            <div className="text-center mt-3 create-account-link">
+              <span className="text-muted small">Don't have an account? </span>
+              <button type="button" className="btn btn-link p-0 text-decoration-none small fw-semibold">Create one</button>
             </div>
           </form>
         </div>

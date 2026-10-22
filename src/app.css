@@ -159,3 +159,86 @@ footer a {
   border-color: #0d6efd;
   box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
 }
+
+.login-card .form-label {
+  color: #adb5bd !important;
+  margin-bottom: 0.35rem;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+}
+
+.custom-input-group {
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #495057;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.custom-input-group:focus-within {
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.25);
+}
+
+.custom-input-group .input-group-text {
+  background-color: #1f2328;
+  border: none;
+  color: #8b949e;
+  padding-left: 0.85rem;
+  padding-right: 0.85rem;
+  font-size: 0.95rem;
+}
+
+.custom-input-group .form-control {
+  background-color: #1f2328;
+  border: none;
+  color: #f0f6fc;
+  padding: 0.65rem 0.75rem;
+  font-size: 0.95rem;
+}
+
+.custom-input-group .form-control::placeholder {
+  color: #6e7681;
+}
+
+.custom-input-group .form-control:focus {
+  background-color: #1f2328;
+  color: #f0f6fc;
+  box-shadow: none;
+  outline: none;
+}
+
+
+.btn-login {
+  background-color: #0d6efd;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  letter-spacing: 0.2px;
+  transition: all 0.2s ease-in-out;
+}
+
+.btn-login:hover {
+  background-color: #0b5ed7;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(13, 110, 253, 0.35);
+}
+
+.btn-login:active {
+  transform: translateY(0);
+}
+
+.create-account-link span {
+  color: #8b949e !important;
+}
+
+.create-account-link .btn-link {
+  color: #58a6ff;
+  vertical-align: baseline;
+  transition: color 0.15s ease;
+}
+
+.create-account-link .btn-link:hover {
+  color: #79c0ff;
+  text-decoration: underline !important;
+}

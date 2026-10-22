@@ -25,16 +25,19 @@ export default function App() {
                     Login
                   </NavLink>
                 </li>
-                <li>
-                  <NavLink to="/friends" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-                    Friends
-                  </NavLink>
-                </li>
+          
                 <li>
                   <NavLink to="/generator" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
                     Generator
                   </NavLink>
                 </li>
+
+                <li>
+                  <NavLink to="/friends" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
+                    Friends
+                  </NavLink>
+                </li>
+                
                 <li>
                   <NavLink to="/ideas" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
                     Saved Ideas
