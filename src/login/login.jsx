@@ -1,6 +1,17 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 
 export function Login() {
+  const navigate = useNavigate();
+  const [userName, setUserName] = React.useState(localStorage.getItem('userName') || '');
+  const [password, setPassword] = React.useState('');
+
+  function handleLogin(e){
+    e.preventDefault();
+    if (!userName) return;
+    localStorage.setItem('userName', userName);
+    navigate('/generator');
+  }
   return (
     <main className="container-fluid bg-secondary d-flex justify-content-center align-items-center">
       <div className="card shadow-lg p-4 login-card text-center">
