@@ -153,6 +153,14 @@ apiRouter.post('/ideas', verifyAuth, (req, res) => {
   res.send(newIdea);
 });
 
+//Delete a saved idea by id
+apiRouter.delete('/ideas/:id', verifyAuth, (req, res) => {
+  savedIdeas = savedIdeas.filter(
+    (idea) => !(idea.id === req.params.id && idea.owner === req.user.email)
+  );
+  res.send(savedIdeas.filter((idea) => idea.owner === req.user.email));
+});
+
 apiRouter.get('/reviews', verifyAuth, (_req, res) => {
   res.send(reviews);
 });
