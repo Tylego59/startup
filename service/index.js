@@ -68,7 +68,7 @@ const verifyAuth = async (req, res, next) => {
 };
 
 // Generate a date idea from quiz answers and save it to savedIdeas
-apiRouter.post('/quiz/recommend', verifyAuth, (req, res) => {
+apiRouter.post('/quiz/recommend', verifyAuth, async (req, res) => {
   const {answers} = req.body;
   const userExistingTitles = savedIdeas
     .filter((i) => i.owner === req.user.email)
