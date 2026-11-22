@@ -3,7 +3,7 @@ import React, {useState, useEffect} from 'react';
 const QUIZ_QUESTIONS = [
   {
     id: "vibe",
-    prompt: "What kind of vabe are you feeling?",
+    prompt: "What kind of vibe are you feeling?",
     options: ["Cozy & Chill", "Active & Adventurous", "Creative & Artsy", "Foodie & Sweet Treats", "Competitive & Games"],
   },
   {

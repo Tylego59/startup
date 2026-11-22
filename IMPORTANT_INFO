@@ -5,4 +5,4 @@ mkdir -p ~/.ssh
 cp /mnt/c/Keys/production.pem ~/.ssh/production.pem
 chmod 600 ~/.ssh/production.pem
 
-./deployReact.sh -k "$HOME/.ssh/production.pem" -h dategenerator.click -s startup
+./deployService.sh -k "$HOME/.ssh/production.pem" -h dategenerator.click -s startup
