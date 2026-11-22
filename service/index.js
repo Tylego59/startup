@@ -1,0 +1,132 @@
+const cookieParser = requires('cookie-parser');
+const bcrypt = require('bcryptjs');
+const express = require('express');
+const uuid = require('uuid');
+const app = express();
+
+const authCookieName = 'token';
+let users = [];
+let savedIdeas = [];
+let reviews = [];
+
+// Must default to port 4000 for Startup Service
+const port = process.argv.length > 2 ? process.argv[2] : 4000;
+
+app.use(express.json());
+app.use(cookieParser());
+app.use(express.static('public'));
+
+const apiRouter = express.Router();
+app.use('/api', apiRouter);
+
+// Register new user
+apiRouter.post('/auth/create', async (req, res) => {
+  if (await findUser('email', req.body.email)) {
+    res.status(409).send({ msg: 'Existing user' });
+    return;
+  }
+  const user = await createUser(req.body.email, req.body.password);
+  setAuthCookie(res, user.token);
+  res.send({ email: user.email });
+});
+
+// Login existing user
+apiRouter.post('/auth/login', async (req, res) => {
+  const user = await findUser('email', req.body.email);
+  if (user && (await bcrypt.compare(req.body.password, user.password))) {
+    user.token = uuid.v4();
+    setAuthCookie(res, user.token);
+    res.send({ email: user.email });
+    return;
+  }
+  res.status(401).send({ msg: 'Unauthorized' });
+});
+
+// Logout user
+apiRouter.delete('/auth/logout', async (req, res) => {
+  const user = await findUser('token', req.cookies[authCookieName]);
+  if (user) {
+    delete user.token;
+  }
+  res.clearCookie(authCookieName);
+  res.status(204).end();
+});
+
+// Auth middleware for protected routes
+const verifyAuth = async (req, res, next) => {
+  const user = await findUser('token', req.cookies[authCookieName]);
+  if (user) {
+    req.user = user;
+    next();
+  } else {
+    res.status(401).send({ msg: 'Unauthorized' });
+  }
+};
+
+// Protected application endpoints (replace localStorage state)
+apiRouter.get('/ideas', verifyAuth, (req, res) => {
+  res.send(savedIdeas.filter((idea) => idea.owner === req.user.email));
+});
+
+apiRouter.post('/ideas', verifyAuth, (req, res) => {
+  const newIdea = {
+    id: uuid.v4(),
+    owner: req.user.email,
+    title: req.body.title,
+    details: req.body.details || '',
+  };
+  savedIdeas.push(newIdea);
+  res.send(newIdea);
+});
+
+apiRouter.get('/reviews', verifyAuth, (_req, res) => {
+  res.send(reviews);
+});
+
+apiRouter.post('/reviews', verifyAuth, (req, res) => {
+  const newReview = {
+    id: uuid.v4(),
+    author: req.user.email,
+    ideaTitle: req.body.ideaTitle,
+    rating: req.body.rating,
+    comment: req.body.comment,
+  };
+  reviews.unshift(newReview);
+  res.send(reviews);
+});
+
+app.use((err, _req, res, _next) => {
+  res.status(500).send({ type: err.name, message: err.message });
+});
+
+app.use((_req, res) => {
+  res.sendFile('index.html', { root: 'public' });
+});
+
+async function createUser(email, password) {
+  const passwordHash = await bcrypt.hash(password, 10);
+  const user = {
+    email,
+    password: passwordHash,
+    token: uuid.v4(),
+  };
+  users.push(user);
+  return user;
+}
+
+async function findUser(field, value) {
+  if (!value) return null;
+  return users.find((u) => u[field] === value);
+}
+
+function setAuthCookie(res, authToken) {
+  res.cookie(authCookieName, authToken, {
+    secure: true,
+    httpOnly: true,
+    sameSite: 'strict',
+  });
+}
+
+app.listen(port, () => {
+  console.log(`Startup service listening on port ${port}`);
+});
