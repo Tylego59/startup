@@ -63,6 +63,80 @@ const verifyAuth = async (req, res, next) => {
   }
 };
 
+// Generate a date idea from quiz answers and save it to savedIdeas
+apiRouter.post('/quiz/recommend', verifyAuth, (req, res) => {
+  const {answers} = req.body;
+
+  const DATE_IDEAS = [
+    {
+      title: 'Canyon Stargazing & Hot Cocoa',
+      description: 'Grab hot chocolate or milkshakes, pack warm blankets, and drive up the canyon to stargaze.',
+      estimatedCost: 'Free ($0)',
+      proTip: 'Download a constellation app before heading out of cell range!',
+      budget: 'Free ($0)',
+      vibe: 'Cozy & Chill',
+      setting: 'Outdoors',
+    },
+    {
+      title: 'Pottery Painting & Local Tacos',
+      description: 'Paint mugs or plates together at a local studio, then grab street tacos nearby.',
+      estimatedCost: 'Moderate ($20–$40)',
+      proTip: 'Paint a mug for each other as a surprise reveal at the end.',
+      budget: 'Moderate ($20–$40)',
+      vibe: 'Creative & Artsy',
+      setting: 'Indoors',
+    },
+    {
+      title: 'Thrift Store Outfit Challenge',
+      description: 'Set a $10 limit and pick out a funny or stylish outfit for each other to wear to get ice cream.',
+      estimatedCost: 'Cheap ($5–$15)',
+      proTip: 'Take photos in the dressing room before revealing the final picks.',
+      budget: 'Cheap ($5–$15)',
+      vibe: 'Competitive & Games',
+      setting: 'Indoors',
+    },
+    {
+      title: 'Sunset Hike & Picnic',
+      description: 'Pack sandwiches and fruit for an easy evening trail overlooking the valley.',
+      estimatedCost: 'Cheap ($5–$15)',
+      proTip: 'Bring a headlamp or flashlight for the walk back down after dusk.',
+      budget: 'Cheap ($5–$15)',
+      vibe: 'Active & Adventurous',
+      setting: 'Outdoors',
+    },
+    {
+      title: 'Homemade 3-Course Tasting Night',
+      description: 'Pick three fun appetizers or desserts to cook and rate together from scratch.',
+      estimatedCost: 'Moderate ($20–$40)',
+      proTip: 'Put on a restaurant playlist and make a printed menu.',
+      budget: 'Moderate ($20–$40)',
+      vibe: 'Foodie & Sweet Treats',
+      setting: 'Indoors',
+    },
+  ];
+
+  // Score each idea against the user's quiz answers
+  const bestMatch = DATE_IDEAS.map((idea) => {
+    let score = 0;
+    if (idea.budget === answers?.budget) score += 3;
+    if (idea.vibe === answers?.vibe) score += 2;
+    if (idea.setting === answers?.setting || answers?.setting === "Either works!") score += 1;
+    return {...idea, score};
+  }).sort((a,b) => b.score - a.score)[0] || DATE_IDEAS[0];
+
+  const newIdea = {
+    id: uuid.v4(),
+    owner: req.user.email,
+    title: bestMatch.title,
+    description: bestMatch.description,
+    estimatedCost: bestMatch.estimatedCost,
+    proTip: bestMatch.proTip,
+  };
+
+  savedIdeas.unshift(newIdea);
+  res.send(newIdea)
+});
+
 // Protected application endpoints (replace localStorage state)
 apiRouter.get('/ideas', verifyAuth, (req, res) => {
   res.send(savedIdeas.filter((idea) => idea.owner === req.user.email));
