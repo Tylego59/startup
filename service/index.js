@@ -78,42 +78,47 @@ apiRouter.post('/quiz/recommend', verifyAuth, async (req, res) => {
 
   //1. Try Gemini first so ideas are unique every time
   if (ai) {
-    try {
-      const prompt = `Suggest a creative, specific date idea based on these preferences:
-- Vibe: ${answers?.vibe || 'Any'}
-- Budget: ${answers?.budget || 'Any'}
-- Setting: ${answers?.setting || 'Any'}
-- Time of day: ${answers?.timeOfDay || 'Any'}
-${userExistingTitles.length ? `Avoid repeating any of these previously generated ideas: ${userExistingTitles.join(', ')}.` : ''}
+    const prompt = `Suggest a creative, specific date idea based on these preferences:
+      - Vibe: ${answers?.vibe || 'Any'}
+      - Budget: ${answers?.budget || 'Any'}
+      - Setting: ${answers?.setting || 'Any'}
+      - Time of day: ${answers?.timeOfDay || 'Any'}
+      ${userExistingTitles.length ? `Avoid repeating any of these previously generated ideas: ${userExistingTitles.join(', ')}.` : ''}
 
-Return ONLY valid JSON with these exact keys:
-{
-  "title": "Short catchy date title",
-  "description": "2-3 sentence description of what to do",
-  "estimatedCost": "e.g. Free ($0) or Cheap ($5-$15)",
-  "proTip": "One helpful insider tip to make the date extra memorable"
-}`;
+      Return ONLY valid JSON with these exact keys:
+      {
+        "title": "Short catchy date title",
+        "description": "2-3 sentence description of what to do",
+        "estimatedCost": "e.g. Free ($0) or Cheap ($5-$15)",
+        "proTip": "One helpful insider tip to make the date extra memorable"
+      }`;
 
-      const response = await ai.models.generateContent({
-        model: 'gemini-2.5-flash',
-        contents: prompt,
-        config: {
-          responseMimeType: 'application/json',
-          temperature: 1.0,
-        },
-      });
+    const candidateModels = ['gemini-4-hydrogen', 'gemini-3.8-flash'];
 
-      const parsed = JSON.parse(response.text);
-      if (parsed.title && parsed.description) {
-        generatedIdea = {
-          title: parsed.title,
-          description: parsed.description,
-          estimatedCost: parsed.estimatedCost || answers?.budget || 'Varies',
-          proTip: parsed.proTip || '',
-        };
+    for (const modelName of candidateModels) {
+      try {
+        const response = await ai.models.generateContent({
+          model: modelName,
+          contents: prompt,
+          config: {
+            responseMimeType: 'application/json',
+            temperature: 1.0,
+          },
+        });
+
+        const parsed = JSON.parse(response.text);
+        if (parsed.title && parsed.description) {
+          generatedIdea = {
+            title: parsed.title,
+            description: parsed.description,
+            estimatedCost: parsed.estimatedCost || answers?.budget || 'Varies',
+            proTip: parsed.proTip || '',
+          };
+          break; // Stop trying once a model succeeds
+        }
+      } catch (err) {
+        console.error('Gemini generation failed, falling back to preset ideas:', err.message);
       }
-    } catch (err) {
-      console.error('Gemini generation failed, falling back to preset ideas:', err.message);
     }
   }
 
