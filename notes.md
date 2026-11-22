@@ -45,3 +45,11 @@ Interesting things I have learned about React
 - "useState" Declares a state variable that react preserves across re-renders.
 - "useEffect" Handles operations that interact with things outside the component--such as fetching data from an API, setting up timers, manual DOM manipulation, or establishing WebSocket connections.
 - "useNavigation" Calls on other pages written in other scripts.
+
+## Startup Service (Node.js, Express & Authentication)
+
+* **Express & Static Middleware:** Configured a Node.js web service in `service/index.js` listening on port `4000` and serving the production frontend assets using `express.static('public')`.
+* **Authentication & Authorization:** Implemented registration (`POST /api/auth/create`), login (`POST /api/auth/login`), and logout (`DELETE /api/auth/logout`) endpoints using `bcryptjs` to hash passwords, `uuid` to generate session tokens, and `cookie-parser` with `httpOnly` and `sameSite: 'strict'` cookies.
+* **Protected Routes (`verifyAuth`):** Created custom Express middleware that checks incoming `token` cookies before allowing access to user-specific endpoints (`/api/quiz/recommend`, `/api/ideas`, and `/api/reviews`).
+* **Frontend & 3rd-Party API Integration:** Updated React components (`Login`, `Generator`, `Ideas`, `Friends`) to replace `localStorage` data storage with `fetch()` calls to backend endpoints and integrated a third-party quote API (`https://quote.cs260.click`) on the generator page.
+* **Vite Proxy & PM2 Deployment:** Added a `/api` proxy in `vite.config.js` to route local development requests on port `5173` to Express on port `4000`, and deployed the full service to `dategenerator.click` managed by PM2.
