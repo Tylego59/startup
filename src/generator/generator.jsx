@@ -28,17 +28,17 @@ export function Generator() {
   const [answers, setAnswers] = useState({});
   const [loading, setLoading] = useState(false);
   const [idea, setIdea] = useState(null);
-  const [quote, setQuote] = useState(null);
+  // const [quote, setQuote] = useState(null);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    fetch("https://quote.cs260.click")
-    .then((res) => (res.ok ? res.json() : null))
-    .then((data) => {
-      if (data) setQuote(data);
-    })
-    .catch(() => {});
-  }, []);
+  // useEffect(() => {
+  //   fetch("https://quote.cs260.click")
+  //   .then((res) => (res.ok ? res.json() : null))
+  //   .then((data) => {
+  //     if (data) setQuote(data);
+  //   })
+  //   .catch(() => {});
+  // }, []);
 
   async function handleOptionClick(optionValue){
     const currentQuestion = QUIZ_QUESTIONS[step];
@@ -89,11 +89,11 @@ export function Generator() {
       <div className="container">
         <h1>Date Idea Generator</h1>
 
-        {quote && (
+        {/* {quote && (
           <div className="alert alert-light my-3">
             <strong>Inspiration:</strong> "{quote.quote}" - <em>{quote.author}</em>
           </div>
-        )}
+        )} */}
 
         {error && <div className="alert alert-danger">{error}</div>}
 
