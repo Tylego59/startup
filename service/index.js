@@ -1,4 +1,4 @@
-const cookieParser = requires('cookie-parser');
+const cookieParser = require('cookie-parser');
 const bcrypt = require('bcryptjs');
 const express = require('express');
 const uuid = require('uuid');
