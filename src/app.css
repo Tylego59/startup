@@ -126,7 +126,7 @@ footer a {
 }
 
 .login-card {
-  width: 100%;
+  /* width: 100%; */
   max-width: 400px;
   background-color: #2b3035;
   color: #ffffff;
