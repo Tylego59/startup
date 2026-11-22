@@ -44,14 +44,33 @@ export function Friends() {
       setIdeaTitle('');
       setRating(5);
       setComment('');
+    } else {
+      setError("Failed to post review. Make sure you are logged in.")
     }
   }
 
   return (
-    <main className="container-fluid bg-secondary text-center">
-      <div>
-        <h1>Followed profiles will go here</h1>
-        <p>A web socket of friends' shared ideas and opinions on them will be on this page.</p>
+    <main className="container-fluid bg-secondary text-center py-4">
+      <div className="container">
+        <h1>Friends & Date Reviews</h1>
+        <p className="text-white">Shared date ideas from the community.</p>
+
+        {error && <div className="alert alert-warning">{error}</div>}
+
+        <form onSubmit={handleSubmit} className="card p-4 my-4 text-start">
+          <h4>Share a Date Review</h4>
+          <div className="mb-3">
+            <label htmlFor="review-title" className="form-label">Date Idea</label>
+            <input
+              id="review-title"
+              type="text"
+              className="form-controll"
+              placeHolder="e.g., Mountain Hike & Painting"
+              value={ideaTitle}
+              onChange={(e) => setIdeaTitle(e.target.value)}
+            />
+          </div>
+        </form>
       </div>
     </main>
   );
