@@ -93,7 +93,7 @@ apiRouter.post('/quiz/recommend', verifyAuth, async (req, res) => {
         "proTip": "One helpful insider tip to make the date extra memorable"
       }`;
 
-    const candidateModels = ['gemini-4-hydrogen', 'gemini-3.8-flash'];
+    const candidateModels = ['gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-3.8-flash'];
 
     for (const modelName of candidateModels) {
       try {
@@ -117,7 +117,7 @@ apiRouter.post('/quiz/recommend', verifyAuth, async (req, res) => {
           break; // Stop trying once a model succeeds
         }
       } catch (err) {
-        console.error('Gemini generation failed, falling back to preset ideas:', err.message);
+        console.error(`Gemini (${modelName}) failed:`, err.message);
       }
     }
   }
