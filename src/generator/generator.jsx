@@ -59,7 +59,7 @@ export function Generator() {
       const response = await fetch("/api/quiz/recommend", {
         method: "POST",
         headers: {"Content-Type": "application/json"},
-        body: JSON.stringidy({answers: finalAnswers }),
+        body: JSON.stringify({answers: finalAnswers }),
       });
 
       if (!response.ok) {
