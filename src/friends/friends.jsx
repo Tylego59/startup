@@ -60,7 +60,7 @@ export function Friends() {
         <form onSubmit={handleSubmit} className="card p-4 my-4 text-start">
           <h4>Share a Date Review</h4>
           <div className="mb-3">
-            <label htmlFor="review-title" className="form-label">Date Idea </label>
+            <label htmlFor="review-title" className="form-label">Date Idea:</label>
             <input
               id="review-title"
               type="text"

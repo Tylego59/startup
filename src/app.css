@@ -1,3 +1,12 @@
+:root {
+  --triad-purple: #8b5cf6;
+  --triad-purple-hover: #7c3aed;
+  --triad-amber: #f59e0b;
+  --triad-emerald: #10b981;
+  --card-dark: #242132;
+  --input-dark: #1b1826;
+}
+
 .body {
   display: flex;
   flex-direction: column;
@@ -9,7 +18,7 @@
 }
 
 /* Header & Navigation */
-header.app-header {
+/* header.app-header {
   flex: 0 0 70px;
   background: linear-gradient(90deg, #1b1826 0%, #241e35 100%);
   border-bottom: 1px solid rgba(139, 92, 246, 0.3);
@@ -77,6 +86,80 @@ menu .nav-link.active {
   color: #ffffff !important;
   background: linear-gradient(135deg, rgba(139, 92, 246, 0.35) 0%, rgba(109, 40, 217, 0.25) 100%);
   border: 1px solid rgba(139, 92, 246, 0.45);
+} */
+
+/* Header Navigation (targets <ul> or <menu> inside header.app-header) */
+header.app-header ul,
+header.app-header menu {
+  display: flex;
+  flex-direction: row !important;
+  align-items: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 0.5rem;
+}
+
+header.app-header li {
+  margin: 0;
+  padding: 0 0.2rem;
+}
+
+header.app-header a,
+header.app-header .nav-link {
+  color: #b8b3cc !important;
+  text-decoration: none;
+  font-weight: 500;
+  padding: 0.45rem 0.85rem;
+  border-radius: 8px;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+header.app-header a:hover,
+header.app-header .nav-link:hover {
+  color: var(--triad-amber) !important;
+  background-color: rgba(139, 92, 246, 0.14);
+}
+
+header.app-header a.active,
+header.app-header .nav-link.active {
+  color: #ffffff !important;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.35) 0%, rgba(109, 40, 217, 0.25) 100%);
+  border: 1px solid rgba(139, 92, 246, 0.45);
+}
+
+/* Footer (spreads items even when wrapped in a .container div) */
+footer {
+  flex: 0 0 48px;
+  background-color: #161420;
+  border-top: 1px solid rgba(139, 92, 246, 0.25);
+  color: #9e99b5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  font-size: 0.9rem;
+}
+
+footer > div {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+footer a {
+  color: var(--triad-amber);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+footer a:hover {
+  color: var(--triad-emerald);
+  text-decoration: underline;
 }
 
 /* Main Content Surface (overrides Bootstrap bg-secondary) */
@@ -198,15 +281,6 @@ footer a {
 footer a:hover {
   color: var(--triad-emerald);
   text-decoration: underline;
-}
-
-:root {
-  --triad-purple: #8b5cf6;
-  --triad-purple-hover: #7c3aed;
-  --triad-amber: #f59e0b;
-  --triad-emerald: #10b981;
-  --card-dark: #242132;
-  --input-dark: #1b1826;
 }
 
 .login-card {
