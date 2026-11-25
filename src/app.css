@@ -139,7 +139,7 @@ header.app-header .nav-link.active {
 /* Footer (spreads items even when wrapped in a .container div) */
 footer, footer.bg-dark, footer.bg-secondary {
   flex: 0 0 48px;
-  background-color: linear-gradient(90deg, #1b1826 0%, #241e35 100%) !important;
+  background: linear-gradient(90deg, #1b1826 0%, #3a3055 100%) !important;
   border-top: 1px solid rgba(139, 92, 246, 0.25);
   color: #b8b3cc;
   display: flex;
@@ -210,6 +210,7 @@ main .card {
 }
 
 /* Inputs, Selects & Textareas on Friends / Other Pages */
+/* Inputs, Selects & Textareas on Friends / Other Pages */
 main .form-control,
 main .form-select {
   width: 100%;
@@ -217,6 +218,15 @@ main .form-select {
   border: 1px solid rgba(139, 92, 246, 0.3);
   color: #f4f3f8;
   border-radius: 8px;
+}
+
+main .form-select {
+  color-scheme: dark;
+}
+
+main .form-select option {
+  background-color: #1b1826;
+  color: #f4f3f8;
 }
 
 main .form-control::placeholder {
@@ -229,6 +239,15 @@ main .form-select:focus {
   color: #ffffff;
   border-color: var(--triad-purple);
   box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.25);
+}
+
+main .form-select:disabled,
+main .form-control:disabled {
+  background-color: #15131f !important;
+  color: #8e89a6 !important;
+  border-color: rgba(139, 92, 246, 0.2);
+  opacity: 0.85;
+  cursor: not-allowed;
 }
 
 /* Quiz Option Buttons & Primary Buttons */

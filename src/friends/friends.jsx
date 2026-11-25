@@ -1,7 +1,8 @@
-import React, {useState, useEffect} from 'react';
+import React, { useState, useEffect } from 'react';
 
 export function Friends() {
   const [reviews, setReviews] = useState([]);
+  const [savedIdeas, setSavedIdeas] = useState([]);
   const [ideaTitle, setIdeaTitle] = useState('');
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
@@ -10,27 +11,37 @@ export function Friends() {
   useEffect(() => {
     fetch('/api/reviews')
       .then((res) => {
-        if(!res.ok) {
-          throw new Error("Please log in to view and post idea reviews.");
+        if (!res.ok) {
+          throw new Error('Please log in to view and post idea reviews.');
         }
         return res.json();
       })
       .then((data) => setReviews(data))
       .catch((err) => setError(err.message));
+
+    fetch('/api/ideas')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        setSavedIdeas(data);
+        if (data.length > 0) {
+          setIdeaTitle(data[0].title);
+        }
+      })
+      .catch(() => {});
   }, []);
 
-  async function handleSubmit(e){
+  async function handleSubmit(e) {
     e.preventDefault();
     setError('');
 
-    if (!ideaTitle.trim() || !comment.trim()){
-      setError("Please enter both the date idea and review comment.");
+    if (!ideaTitle.trim() || !comment.trim()) {
+      setError('Please select a date idea and enter a review comment.');
       return;
     }
 
     const res = await fetch('/api/reviews', {
       method: 'POST',
-      headers: {'Content-Type': 'application/json'},
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         ideaTitle: ideaTitle.trim(),
         rating: Number(rating),
@@ -38,14 +49,14 @@ export function Friends() {
       }),
     });
 
-    if(res.ok){
+    if (res.ok) {
       const updatedReviews = await res.json();
       setReviews(updatedReviews);
-      setIdeaTitle('');
+      setIdeaTitle(savedIdeas.length > 0 ? savedIdeas[0].title : '');
       setRating(5);
       setComment('');
     } else {
-      setError("Failed to post review. Make sure you are logged in.")
+      setError('Failed to post review. Make sure you are logged in.');
     }
   }
 
@@ -60,18 +71,31 @@ export function Friends() {
         <form onSubmit={handleSubmit} className="card p-4 my-4 text-start">
           <h4>Share a Date Review</h4>
           <div className="mb-3">
-            <label htmlFor="review-title" className="form-label">Date Idea:</label>
-            <input
+            <label htmlFor="review-title" className="form-label">
+              Date Idea
+            </label>
+            <select
               id="review-title"
-              type="text"
-              className="form-controll"
-              placeHolder="e.g., Mountain Hike & Painting"
+              className="form-select"
               value={ideaTitle}
               onChange={(e) => setIdeaTitle(e.target.value)}
-            />
+              disabled={savedIdeas.length === 0}
+            >
+              {savedIdeas.length === 0 ? (
+                <option value="">No saved ideas yet — generate one first!</option>
+              ) : (
+                savedIdeas.map((idea) => (
+                  <option key={idea.id} value={idea.title}>
+                    {idea.title}
+                  </option>
+                ))
+              )}
+            </select>
           </div>
           <div className="mb-3">
-            <label htmlFor="review-rating" className="form-label">Rating (1-5)</label>
+            <label htmlFor="review-rating" className="form-label">
+              Rating (1-5)
+            </label>
             <select
               id="review-rating"
               className="form-select"
@@ -86,7 +110,9 @@ export function Friends() {
             </select>
           </div>
           <div className="mb-3">
-            <label htmlFor="review-comment" className="form-label">Review</label>
+            <label htmlFor="review-comment" className="form-label">
+              Review
+            </label>
             <textarea
               id="review-comment"
               className="form-control"
@@ -96,14 +122,22 @@ export function Friends() {
               onChange={(e) => setComment(e.target.value)}
             />
           </div>
-          <button type="submit" className="btn btn-primary">Post Review</button>
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={savedIdeas.length === 0}
+          >
+            Post Review
+          </button>
         </form>
 
         <div className="row g-3 text-start">
           {reviews.map((rev) => (
             <div key={rev.id} className="col-md-6">
               <div className="card h-100 p-3">
-                <h5>{rev.ideaTitle} ({rev.rating}/5)</h5>
+                <h5>
+                  {rev.ideaTitle} ({rev.rating}/5)
+                </h5>
                 <p>{rev.comment}</p>
                 <small className="text-muted">By {rev.author}</small>
               </div>
