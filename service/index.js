@@ -205,13 +205,32 @@ apiRouter.get('/ideas', verifyAuth, (req, res) => {
 });
 
 apiRouter.post('/ideas', verifyAuth, (req, res) => {
+  const {title, description, estimatedCost, proTip} = req.body;
+
+  if (!title || !title.trim()){
+    return res.status(400).send({msg: 'Title is required'});
+  }
+
+  const normalizedTitle = title.trim().toLowerCase();
+  const alreadySaved = savedIdeas.some(
+    (idea) =>
+      idea.owner === req.user.email && idea.title.trim().toLowerCase() === normalizedTitle
+  );
+
+  if (alreadySaved){
+    return res.status(409).send({msg: 'Idea already saved!'});
+  }
+
   const newIdea = {
     id: uuid.v4(),
     owner: req.user.email,
-    title: req.body.title,
-    details: req.body.details || '',
+    title: title.trim(),
+    description: description || '',
+    estimatedCost: estimatedCost || 'Varies',
+    proTip: proTip || '',
   };
-  savedIdeas.push(newIdea);
+
+  savedIdeas.unshift(newIdea);
   res.send(newIdea);
 });
 
@@ -228,12 +247,16 @@ apiRouter.get('/reviews', verifyAuth, (_req, res) => {
 });
 
 apiRouter.post('/reviews', verifyAuth, (req, res) => {
+  const {ideaTitle, description, estimatedCost, proTip, rating, comment} = req.body;
   const newReview = {
     id: uuid.v4(),
     author: req.user.email,
-    ideaTitle: req.body.ideaTitle,
-    rating: req.body.rating,
-    comment: req.body.comment,
+    ideaTitle,
+    description: description || '',
+    estimatedCost: estimatedCost || '',
+    proTip: proTip || '',
+    rating,
+    comment,
   };
   reviews.unshift(newReview);
   res.send(reviews);

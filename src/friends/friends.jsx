@@ -6,6 +6,7 @@ export function Friends() {
   const [ideaTitle, setIdeaTitle] = useState('');
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
+  const [selectedReviewId, setSelectedReviewId] = useState(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -39,11 +40,16 @@ export function Friends() {
       return;
     }
 
+    const chosenIdea = savedIdeas.find((i) => i.title === ideaTitle);
+
     const res = await fetch('/api/reviews', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         ideaTitle: ideaTitle.trim(),
+        description: chosenIdea?.description || '',
+        estimatedCost: chosenIdea?.estimatedCost || '',
+        proTip: chosenIdea?.proTip || '',
         rating: Number(rating),
         comment: comment.trim(),
       }),
@@ -60,11 +66,17 @@ export function Friends() {
     }
   }
 
+  function toggleReviewDetails(id) {
+    setSelectedReviewId((prev) => (prev === id ? null : id));
+  }
+
   return (
     <main className="container-fluid bg-secondary text-center py-4">
       <div className="container">
         <h1>Friends & Date Reviews</h1>
-        <p className="text-white">Shared date ideas from the community.</p>
+        <p className="text-white">
+          Shared date ideas from the community. Click any review card to see the full date details!
+        </p>
 
         {error && <div className="alert alert-warning">{error}</div>}
 
@@ -132,17 +144,55 @@ export function Friends() {
         </form>
 
         <div className="row g-3 text-start">
-          {reviews.map((rev) => (
-            <div key={rev.id} className="col-md-6">
-              <div className="card h-100 p-3">
-                <h5>
-                  {rev.ideaTitle} ({rev.rating}/5)
-                </h5>
-                <p>{rev.comment}</p>
-                <small className="text-muted">By {rev.author}</small>
+          {reviews.map((rev) => {
+            const isSelected = selectedReviewId === rev.id;
+            return (
+              <div key={rev.id} className="col-md-6">
+                <div
+                  className={`card h-100 p-3 selectable-card ${isSelected ? 'selected' : ''}`}
+                  onClick={() => toggleReviewDetails(rev.id)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      toggleReviewDetails(rev.id);
+                    }
+                  }}
+                >
+                  <div className="d-flex justify-content-between align-items-start gap-2">
+                    <h5 className="mb-1">
+                      {rev.ideaTitle} ({rev.rating}/5)
+                    </h5>
+                    <span className="small" style={{ color: 'var(--triad-amber)' }}>
+                      {isSelected ? '▲ Hide details' : '▼ View details'}
+                    </span>
+                  </div>
+                  <p className="mb-2">{rev.comment}</p>
+
+                  {isSelected && (
+                    <div className="mt-2 pt-2 border-top border-secondary">
+                      {rev.estimatedCost && (
+                        <p className="mb-1 small" style={{ color: '#c4b5fd' }}>
+                          <strong>Estimated Cost:</strong> {rev.estimatedCost}
+                        </p>
+                      )}
+                      <p className="mb-2 small">
+                        {rev.description || 'No description saved for this date idea.'}
+                      </p>
+                      {rev.proTip && (
+                        <div className="alert alert-info py-2 px-3 mb-2 small">
+                          <strong>Tip:</strong> {rev.proTip}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  <small className="text-muted mt-auto">By {rev.author}</small>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </main>
