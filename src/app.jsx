@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState} from 'react';
 import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './app.css';
@@ -9,6 +9,14 @@ import { Generator } from './generator/generator';
 import { Ideas } from './ideas/ideas';
 
 export default function App() {
+  const [userName, setUserName] = useState(localStorage.getItem('userName') || '');
+  const [authState, setAuthState] = useState(Boolean(localStorage.getItem('userName')));
+
+  function handleAuthChange(newUserName, isAuthenticated){
+    setUserName(newUserName);
+    setAuthState(isAuthenticated);
+  }
+  
   return (
     <BrowserRouter> 
       <div className="body">
