@@ -25,25 +25,53 @@ app.use('/api', apiRouter);
 
 // Register new user
 apiRouter.post('/auth/create', async (req, res) => {
-  if (await findUser('email', req.body.email)) {
-    res.status(409).send({ msg: 'Existing user' });
-    return;
+  const {username, email, password} = req.body;
+  
+  if (!username || !email || !password) {
+    return res.status(400).send({msg: 'Username, email, and password are required'})
   }
-  const user = await createUser(req.body.email, req.body.password);
+
+  const normalizedUser = username.trim().toLowerCase();
+  const normalizedEmail = email.trim().toLowerCase();
+
+  if (users.find((u) => u.username.toLowerCase() === normalizedUser)){
+    return res.status(409).send({msg: 'Username already taken'});
+  }
+  if (users.find((u) => u.email.toLowerCase() === normalizedEmail)){
+    return res.status(409).send({msg: 'Email already registered'})
+  }
+
+  const passwordHash = await bcrypt.hash(password, 10);
+  const user = {
+    username: username.trim(),
+    email: normalizedEmail,
+    password: passwordHash,
+    token: uuid.v4(),
+  };
+  users.push(user);
+
   setAuthCookie(res, user.token);
-  res.send({ email: user.email });
+  res.send({username: user.username, email: user.email});
 });
 
-// Login existing user
+// Login existing user via username + password
 apiRouter.post('/auth/login', async (req, res) => {
-  const user = await findUser('email', req.body.email);
+  const {username, password} = req.body;
+
+  if (!username || !password){
+    return res.status(400).send({msg: 'Username and password are required'});
+  }
+
+  const user = users.find(
+    (u) => u.username.toLowerCase() === username.trim().toLowerCase()
+  );
+  
   if (user && (await bcrypt.compare(req.body.password, user.password))) {
     user.token = uuid.v4();
     setAuthCookie(res, user.token);
-    res.send({ email: user.email });
-    return;
+    return res.send({username: user.username, email: user.email});
   }
-  res.status(401).send({ msg: 'Unauthorized' });
+  res.status(401).send({ msg: 'Invalid username or Password' });
 });
 
 // Logout user
@@ -71,7 +99,7 @@ const verifyAuth = async (req, res, next) => {
 apiRouter.post('/quiz/recommend', verifyAuth, async (req, res) => {
   const {answers} = req.body;
   const userExistingTitles = savedIdeas
-    .filter((i) => i.owner === req.user.email)
+    .filter((i) => i.owner === req.user.username)
     .map((i) => i.title);
   
   let generatedIdea = null;
@@ -188,7 +216,7 @@ apiRouter.post('/quiz/recommend', verifyAuth, async (req, res) => {
 
   const newIdea = {
     id: uuid.v4(),
-    owner: req.user.email,
+    owner: req.user.username,
     title: generatedIdea.title,
     description: generatedIdea.description,
     estimatedCost: generatedIdea.estimatedCost,
@@ -201,7 +229,7 @@ apiRouter.post('/quiz/recommend', verifyAuth, async (req, res) => {
 
 // Protected application endpoints (replace localStorage state)
 apiRouter.get('/ideas', verifyAuth, (req, res) => {
-  res.send(savedIdeas.filter((idea) => idea.owner === req.user.email));
+  res.send(savedIdeas.filter((idea) => idea.owner === req.user.username));
 });
 
 apiRouter.post('/ideas', verifyAuth, (req, res) => {
@@ -214,7 +242,7 @@ apiRouter.post('/ideas', verifyAuth, (req, res) => {
   const normalizedTitle = title.trim().toLowerCase();
   const alreadySaved = savedIdeas.some(
     (idea) =>
-      idea.owner === req.user.email && idea.title.trim().toLowerCase() === normalizedTitle
+      idea.owner === req.user.username && idea.title.trim().toLowerCase() === normalizedTitle
   );
 
   if (alreadySaved){
@@ -223,7 +251,7 @@ apiRouter.post('/ideas', verifyAuth, (req, res) => {
 
   const newIdea = {
     id: uuid.v4(),
-    owner: req.user.email,
+    owner: req.user.username,
     title: title.trim(),
     description: description || '',
     estimatedCost: estimatedCost || 'Varies',
@@ -237,9 +265,9 @@ apiRouter.post('/ideas', verifyAuth, (req, res) => {
 //Delete a saved idea by id
 apiRouter.delete('/ideas/:id', verifyAuth, (req, res) => {
   savedIdeas = savedIdeas.filter(
-    (idea) => !(idea.id === req.params.id && idea.owner === req.user.email)
+    (idea) => !(idea.id === req.params.id && idea.owner === req.user.username)
   );
-  res.send(savedIdeas.filter((idea) => idea.owner === req.user.email));
+  res.send(savedIdeas.filter((idea) => idea.owner === req.user.username));
 });
 
 apiRouter.get('/reviews', verifyAuth, (_req, res) => {
@@ -250,7 +278,7 @@ apiRouter.post('/reviews', verifyAuth, (req, res) => {
   const {ideaTitle, description, estimatedCost, proTip, rating, comment} = req.body;
   const newReview = {
     id: uuid.v4(),
-    author: req.user.email,
+    author: req.user.username,
     ideaTitle,
     description: description || '',
     estimatedCost: estimatedCost || '',

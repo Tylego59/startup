@@ -418,3 +418,19 @@ main .selectable-card.selected {
 main .card .text-muted {
   color: #b8b3cc !important;
 }
+
+main .btn-save-idea {
+  background-color: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.5);
+  color: #a7f3d0;
+  border-radius: 8px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+main .btn-save-idea:hover {
+  background-color: var(--triad-emerald);
+  border-color: var(--triad-emerald);
+  color: #161420;
+  font-weight: 600;
+}

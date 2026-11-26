@@ -70,6 +70,46 @@ export function Friends() {
     setSelectedReviewId((prev) => (prev === id ? null : id));
   }
 
+  function isIdeaSaved(title) {
+    return savedIdeas.some(
+      (idea) => idea.title.trim().toLowerCase() === title.trim().toLowerCase()
+    );
+  }
+
+  async function handleSaveFromReview(e, rev) {
+    e.stopPropagation(); // Prevent expanding/collapsing the card when clicking Save
+    setError('');
+
+    try {
+      const res = await fetch('/api/ideas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: rev.ideaTitle,
+          description: rev.description || '',
+          estimatedCost: rev.estimatedCost || 'Varies',
+          proTip: rev.proTip || '',
+        }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.msg || 'Could not save date idea.');
+      }
+
+      const newlySaved = await res.json();
+      setSavedIdeas((prev) => {
+        const updated = [newlySaved, ...prev];
+        if (!ideaTitle) {
+          setIdeaTitle(newlySaved.title);
+        }
+        return updated;
+      });
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+  
   return (
     <main className="container-fluid bg-secondary text-center py-4">
       <div className="container">
@@ -188,7 +228,31 @@ export function Friends() {
                     </div>
                   )}
 
-                  <small className="text-muted mt-auto">By {rev.author}</small>
+                  <div className="d-flex justify-content-between align-items-center mt-auto pt-2">
+                    <small className="text-muted">By {rev.author}</small>
+
+                    {isIdeaSaved(rev.ideaTitle) ? (
+                      <span
+                        className="badge"
+                        style={{
+                          backgroundColor: 'rgba(16, 185, 129, 0.18)',
+                          border: '1px solid rgba(16, 185, 129, 0.45)',
+                          color: '#a7f3d0',
+                          padding: '0.4rem 0.65rem',
+                        }}
+                      >
+                        Saved ✓
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-save-idea"
+                        onClick={(e) => handleSaveFromReview(e, rev)}
+                      >
+                        + Save Idea
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             );

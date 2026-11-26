@@ -49,7 +49,27 @@ export default function App() {
         </header>
 
         <Routes>
-          <Route path="/" element={<Login />} exact />
+          <Route
+            path="/"
+            element={
+              <Login
+                userName={userName}
+                authState={authState}
+                onAuthChange={handleAuthChange}
+              />
+            }
+          />
+          <Route
+            path="/register"
+            element={
+              <Login
+                userName={userName}
+                authState={authState}
+                onAuthChange={handleAuthChange}
+                isRegister={true}
+              />
+            }
+          />
           <Route path="/friends" element={<Friends />} />
           <Route path="/generator" element={<Generator />} />
           <Route path="/ideas" element={<Ideas />} />
