@@ -109,6 +109,30 @@ export function Friends() {
       setError(err.message);
     }
   }
+
+  const currentUser = localStorage.getItem('userName') || '';
+
+  async function handleVote(e, reviewId, type){
+    e.stopPropagation();
+    setError('');
+
+    try{
+      const res = await fetch(`/api/reviews/${reviewId}/vote`,{
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({type}),
+      });
+
+      if (!res.ok){
+        throw new Error('Make sure you are logged in to react to reviews.')
+      }
+
+      const updatedReviews = await res.json();
+      setReviews(updatedReviews);
+    } catch(err) {
+      setError(err.message);
+    }
+  }
   
   return (
     <main className="container-fluid bg-secondary text-center py-4">
@@ -186,6 +210,11 @@ export function Friends() {
         <div className="row g-3 text-start">
           {reviews.map((rev) => {
             const isSelected = selectedReviewId === rev.id;
+            const likes = rev.likes || [];
+            const dislikes = rev.dislikes || [];
+            const hasLiked = likes.includes(currentUser);
+            const hasDisliked = dislikes.includes(currentUser);
+
             return (
               <div key={rev.id} className="col-md-6">
                 <div
@@ -228,8 +257,26 @@ export function Friends() {
                     </div>
                   )}
 
-                  <div className="d-flex justify-content-between align-items-center mt-auto pt-2">
-                    <small className="text-muted">By {rev.author}</small>
+                  <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-auto pt-2">
+                    <div className="d-flex align-items-center gap-2">
+                      <button
+                        type="button"
+                        className={`btn btn-sm btn-vote ${hasLiked ? 'active-like' : ''}`}
+                        onClick={(e) => handleVote(e, rev.id, 'like')}
+                        aria-label="Like review"
+                      >
+                        ❤️ <span>{likes.length}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className={`btn btn-sm btn-vote ${hasDisliked ? 'active-dislike' : ''}`}
+                        onClick={(e) => handleVote(e, rev.id, 'dislike')}
+                        aria-label="Dislike review"
+                      >
+                        💔 <span>{dislikes.length}</span>
+                      </button>
+                      <small className="text-muted ms-1">By {rev.author}</small>
+                    </div>
 
                     {isIdeaSaved(rev.ideaTitle) ? (
                       <span

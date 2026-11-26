@@ -285,10 +285,39 @@ apiRouter.post('/reviews', verifyAuth, (req, res) => {
     proTip: proTip || '',
     rating,
     comment,
+    likes: [],
+    dislikes: [],
   };
   reviews.unshift(newReview);
   res.send(reviews);
 });
+
+apiRouter.post('/reviews/:id/vote', verifyAuth, (req, res) => {
+  const {type} = req.body; // 'like' or 'dislike'
+  const review = reviews.find((r) => r.id === req.params.id);
+
+  if(!review){
+    return res.status(404).send({msg: 'Review not found'});
+  }
+
+  review.likes = review.likes || [];
+  review.dislikes = review.dislikes || [];
+
+  const username = req.user.username;
+  const alreadyLiked = review.likes.includes(username);
+  const alreadyDisliked = review.dislikes.includes(username);
+
+  review.likes = review.likes.filter((u) => u !== username);
+  review.dislikes = review.dislikes.filter((u) => u !== username);
+
+  if (type === 'like' && !alreadyLiked){
+    review.likes.push(username);
+  } else if (type === 'dislike' && !alreadyDisliked){
+    review.dislikes.push(username);
+  }
+
+  res.send(reviews);
+})
 
 app.use((err, _req, res, _next) => {
   res.status(500).send({ type: err.name, message: err.message });
