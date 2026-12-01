@@ -465,3 +465,49 @@ main .btn-vote.active-dislike {
   border-color: rgba(245, 158, 11, 0.65);
   color: #fde68a;
 }
+
+.gemini-loading-card{
+  max-width: 520px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.gemini-loader-wrapper{
+  position: relative;
+  width: 76px;
+  height: 76px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gemini-spinner-ring{
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid rgba(139, 92, 256, 0.2);
+  border-top-color: var(--triad-purple);
+  border-right-color: var(--triad-amber);
+  animation: gemini-spin 1s lenar infinite;
+}
+
+.gemini-heart-pulse{
+  font-size: 1.75rem;
+  animation: gemini-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes gemini-spin{
+  to{
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes gemini-pulse{
+  0%, 100%{
+    transform: stale(0.92);
+  }
+  50%{
+    transform: scale(1.16);
+  }
+}

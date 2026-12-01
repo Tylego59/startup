@@ -28,17 +28,8 @@ export function Generator() {
   const [answers, setAnswers] = useState({});
   const [loading, setLoading] = useState(false);
   const [idea, setIdea] = useState(null);
-  // const [quote, setQuote] = useState(null);
   const [error, setError] = useState('');
 
-  // useEffect(() => {
-  //   fetch("https://quote.cs260.click")
-  //   .then((res) => (res.ok ? res.json() : null))
-  //   .then((data) => {
-  //     if (data) setQuote(data);
-  //   })
-  //   .catch(() => {});
-  // }, []);
 
   async function handleOptionClick(optionValue){
     const currentQuestion = QUIZ_QUESTIONS[step];
@@ -55,6 +46,7 @@ export function Generator() {
   async function submitQuiz(finalAnswers) {
     setLoading(true);
     setError('');
+
     try {
       const response = await fetch("/api/quiz/recommend", {
         method: "POST",
@@ -89,17 +81,20 @@ export function Generator() {
       <div className="container">
         <h1>Date Idea Generator</h1>
 
-        {/* {quote && (
-          <div className="alert alert-light my-3">
-            <strong>Inspiration:</strong> "{quote.quote}" - <em>{quote.author}</em>
-          </div>
-        )} */}
-
         {error && <div className="alert alert-danger">{error}</div>}
 
         {loading && (
-          <div className="card p-4 my-3">
-            <h4>Generating your perfect date...</h4>
+          <div className="card p-5 my-3 text-center gemini-loading-card">
+            <div className="gemini-loader-wrapper mb-3">
+              <div className="gemini-spinner-ring"></div>
+              <span className="gemini-heart-pulse">❤️</span>
+            </div>
+            <h4 className="mb-2" style={{color: '#e9d5ff'}}>
+              Generating your perfect date...
+            </h4>
+            <p className="mb-0 small" style={{color: '#b8b3cc'}}>
+              Gemini is matching your vibe, budget, and setting
+            </p>
           </div>
         )}
 
