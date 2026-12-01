@@ -5,6 +5,7 @@ export function Friends() {
   const [savedIdeas, setSavedIdeas] = useState([]);
   const [ideaTitle, setIdeaTitle] = useState('');
   const [rating, setRating] = useState(5);
+  const [hoverRating, setHoverRating] = useState(0);
   const [comment, setComment] = useState('');
   const [selectedReviewId, setSelectedReviewId] = useState(null);
   const [error, setError] = useState('');
@@ -60,6 +61,7 @@ export function Friends() {
       setReviews(updatedReviews);
       setIdeaTitle(savedIdeas.length > 0 ? savedIdeas[0].title : '');
       setRating(5);
+      setHoverRating(0);
       setComment('');
     } else {
       setError('Failed to post review. Make sure you are logged in.');
@@ -112,28 +114,28 @@ export function Friends() {
 
   const currentUser = localStorage.getItem('userName') || '';
 
-  async function handleVote(e, reviewId, type){
+  async function handleVote(e, reviewId, type) {
     e.stopPropagation();
     setError('');
 
-    try{
-      const res = await fetch(`/api/reviews/${reviewId}/vote`,{
+    try {
+      const res = await fetch(`/api/reviews/${reviewId}/vote`, {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({type}),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type }),
       });
 
-      if (!res.ok){
-        throw new Error('Make sure you are logged in to react to reviews.')
+      if (!res.ok) {
+        throw new Error('Make sure you are logged in to react to reviews.');
       }
 
       const updatedReviews = await res.json();
       setReviews(updatedReviews);
-    } catch(err) {
+    } catch (err) {
       setError(err.message);
     }
   }
-  
+
   return (
     <main className="container-fluid bg-secondary text-center py-4">
       <div className="container">
@@ -169,21 +171,34 @@ export function Friends() {
             </select>
           </div>
           <div className="mb-3">
-            <label htmlFor="review-rating" className="form-label">
-              Rating (1-5)
-            </label>
-            <select
-              id="review-rating"
-              className="form-select"
-              value={rating}
-              onChange={(e) => setRating(e.target.value)}
+            <label className="form-label d-block">Rating</label>
+            <div
+              className="star-rating-picker"
+              role="radiogroup"
+              aria-label="Rating out of 5 stars"
+              onMouseLeave={() => setHoverRating(0)}
             >
-              <option value={5}>5 - Amazing</option>
-              <option value={4}>4 - Great</option>
-              <option value={3}>3 - Good</option>
-              <option value={2}>2 - Meh</option>
-              <option value={1}>1 - Rough</option>
-            </select>
+              {[1, 2, 3, 4, 5].map((star) => {
+                const isFilled = star <= (hoverRating || rating);
+                return (
+                  <button
+                    key={star}
+                    type="button"
+                    className={`star-btn ${isFilled ? 'filled' : ''}`}
+                    onClick={() => setRating(star)}
+                    onMouseEnter={() => setHoverRating(star)}
+                    aria-label={`${star} star${star > 1 ? 's' : ''}`}
+                    aria-checked={rating === star}
+                    role="radio"
+                  >
+                    ★
+                  </button>
+                );
+              })}
+              <span className="ms-2 small" style={{ color: '#b8b3cc' }}>
+                {hoverRating || rating} / 5
+              </span>
+            </div>
           </div>
           <div className="mb-3">
             <label htmlFor="review-comment" className="form-label">
@@ -230,9 +245,13 @@ export function Friends() {
                   }}
                 >
                   <div className="d-flex justify-content-between align-items-start gap-2">
-                    <h5 className="mb-1">
-                      {rev.ideaTitle} ({rev.rating}/5)
-                    </h5>
+                    <div>
+                      <h5 className="mb-1">{rev.ideaTitle}</h5>
+                      <div className="review-stars mb-2" aria-label={`${rev.rating} out of 5 stars`}>
+                        {'★'.repeat(rev.rating)}
+                        <span className="empty-stars">{'★'.repeat(5 - rev.rating)}</span>
+                      </div>
+                    </div>
                     <span className="small" style={{ color: 'var(--triad-amber)' }}>
                       {isSelected ? '▲ Hide details' : '▼ View details'}
                     </span>

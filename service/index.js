@@ -1,6 +1,6 @@
 // Initialize Google Gemini
 const {GoogleGenAI} = require('@google/genai');
-const ai = process.env.GEMINI_API_KEY ? new GoogleGenAI({apikey: process.env.GEMINI_API_KEY}) : null;
+const ai = process.env.GEMINI_API_KEY ? new GoogleGenAI({apiKey: process.env.GEMINI_API_KEY}) : null;
 
 const cookieParser = require('cookie-parser');
 const bcrypt = require('bcryptjs');
@@ -200,7 +200,13 @@ apiRouter.post('/quiz/recommend', verifyAuth, async (req, res) => {
       },
     ];
 
-    const matching = DATE_IDEAS.map((idea) => {
+    const normalizedExisting = userExistingTitles.map((t) => t.trim().toLowerCase());
+    const unseenIdeas = DATE_IDEAS.filter(
+      (idea) => !normalizedExisting.includes(idea.title.trim().toLowerCase())
+    );
+    const pool = unseenIdeas.length > 0 ? unseenIdeas : DATE_IDEAS;
+
+    const matching = pool.map((idea) => {
       let score = 0;
       if (idea.budget === answers?.budget) score += 3;
       if (idea.vibe === answers?.vibe) score += 2;
@@ -217,13 +223,22 @@ apiRouter.post('/quiz/recommend', verifyAuth, async (req, res) => {
   const newIdea = {
     id: uuid.v4(),
     owner: req.user.username,
-    title: generatedIdea.title,
+    title: generatedIdea.title.trim(),
     description: generatedIdea.description,
     estimatedCost: generatedIdea.estimatedCost,
     proTip: generatedIdea.proTip,
   };
 
-  savedIdeas.unshift(newIdea);
+  const alreadySaved = savedIdeas.some(
+    (idea) =>
+      idea.owner === req.user.username &&
+      idea.title.trim().toLowerCase() === newIdea.title.toLowerCase()
+  );
+
+  if (!alreadySaved) {
+    savedIdeas.unshift(newIdea);
+  }
+
   res.send(newIdea);
 });
 
