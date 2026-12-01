@@ -90,7 +90,7 @@ export function Login({ userName, authState, onAuthChange, isRegister = false })
                     id="username-input"
                     type="text"
                     className="form-control"
-                    placeholder="Choose a username"
+                    placeholder="username"
                     value={usernameInput}
                     onChange={(e) => setUsernameInput(e.target.value)}
                     required
