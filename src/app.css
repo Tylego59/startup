@@ -489,7 +489,7 @@ main .btn-vote.active-dislike {
   border: 3px solid rgba(139, 92, 256, 0.2);
   border-top-color: var(--triad-purple);
   border-right-color: var(--triad-amber);
-  animation: gemini-spin 1s lenar infinite;
+  animation: gemini-spin 1s linear infinite;
 }
 
 .gemini-heart-pulse{
@@ -505,7 +505,7 @@ main .btn-vote.active-dislike {
 
 @keyframes gemini-pulse{
   0%, 100%{
-    transform: stale(0.92);
+    transform: scale(0.92);
   }
   50%{
     transform: scale(1.16);
