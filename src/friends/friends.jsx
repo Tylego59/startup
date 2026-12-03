@@ -173,25 +173,25 @@ export function Friends() {
           <div className="mb-3">
             <label className="form-label d-block">Rating</label>
             <div
-              className="star-rating-picker"
+              className="heart-rating-picker"
               role="radiogroup"
-              aria-label="Rating out of 5 stars"
+              aria-label="Rating out of 5 hearts"
               onMouseLeave={() => setHoverRating(0)}
             >
-              {[1, 2, 3, 4, 5].map((star) => {
-                const isFilled = star <= (hoverRating || rating);
+              {[1, 2, 3, 4, 5].map((heart) => {
+                const isFilled = heart <= (hoverRating || rating);
                 return (
                   <button
-                    key={star}
+                    key={heart}
                     type="button"
-                    className={`star-btn ${isFilled ? 'filled' : ''}`}
-                    onClick={() => setRating(star)}
-                    onMouseEnter={() => setHoverRating(star)}
-                    aria-label={`${star} star${star > 1 ? 's' : ''}`}
-                    aria-checked={rating === star}
+                    className={`heart-btn ${isFilled ? 'filled' : ''}`}
+                    onClick={() => setRating(heart)}
+                    onMouseEnter={() => setHoverRating(heart)}
+                    aria-label={`${heart} heart${heart > 1 ? 's' : ''}`}
+                    aria-checked={rating === heart}
                     role="radio"
                   >
-                    ★
+                    {isFilled ? '♥' : '♡'}
                   </button>
                 );
               })}
@@ -247,9 +247,9 @@ export function Friends() {
                   <div className="d-flex justify-content-between align-items-start gap-2">
                     <div>
                       <h5 className="mb-1">{rev.ideaTitle}</h5>
-                      <div className="review-stars mb-2" aria-label={`${rev.rating} out of 5 stars`}>
+                      <div className="review-hearts mb-2" aria-label={`${rev.rating} out of 5 hearts`}>
                         {'★'.repeat(rev.rating)}
-                        <span className="empty-stars">{'★'.repeat(5 - rev.rating)}</span>
+                        <span className="empty-hearts">{'★'.repeat(5 - rev.rating)}</span>
                       </div>
                     </div>
                     <span className="small" style={{ color: 'var(--triad-amber)' }}>
