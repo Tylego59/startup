@@ -1,0 +1,8 @@
+In WSL, copy the private key from the Windows-mounted drive into the Linux filesystem
+and restrict its permissions before deploying:
+
+mkdir -p ~/.ssh
+cp /mnt/c/Keys/production.pem ~/.ssh/production.pem
+chmod 600 ~/.ssh/production.pem
+
+./deployService.sh -k "$HOME/.ssh/production.pem" -h dategenerator.click -s startup
