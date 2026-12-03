@@ -229,6 +229,7 @@ export function Friends() {
             const dislikes = rev.dislikes || [];
             const hasLiked = likes.includes(currentUser);
             const hasDisliked = dislikes.includes(currentUser);
+            const numericRating = Math.max(0, Math.min(5, Math.round(Number(rev.rating) || 0)));
 
             return (
               <div key={rev.id} className="col-md-6">
@@ -247,9 +248,9 @@ export function Friends() {
                   <div className="d-flex justify-content-between align-items-start gap-2">
                     <div>
                       <h5 className="mb-1">{rev.ideaTitle}</h5>
-                      <div className="review-hearts mb-2" aria-label={`${rev.rating} out of 5 hearts`}>
-                        {'★'.repeat(rev.rating)}
-                        <span className="empty-hearts">{'★'.repeat(5 - rev.rating)}</span>
+                      <div className="review-hearts mb-2" aria-label={`${numericRating} out of 5 hearts`}>
+                        <span>{'♥'.repeat(numericRating)}</span>
+                        <span className="empty-hearts">{'♡'.repeat(5 - numericRating)}</span>
                       </div>
                     </div>
                     <span className="small" style={{ color: 'var(--triad-amber)' }}>

@@ -466,6 +466,8 @@ main .btn-vote.active-dislike {
   color: #fde68a;
 }
 
+
+/*Loading animation*/
 .gemini-loading-card{
   max-width: 520px;
   width: 100%;
@@ -510,4 +512,47 @@ main .btn-vote.active-dislike {
   50%{
     transform: scale(1.16);
   }
+}
+
+
+/* Interactive 5-Heart Rating Picker */
+.heart-rating-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background-color: var(--input-dark);
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  border-radius: 10px;
+  padding: 0.4rem 0.85rem;
+}
+
+.heart-btn {
+  background: none;
+  border: none;
+  padding: 0 0.15rem;
+  font-size: 1.65rem;
+  line-height: 1;
+  color: #5b5475;
+  cursor: pointer;
+  transition: transform 0.15s ease, color 0.15s ease, text-shadow 0.15s ease;
+}
+
+.heart-btn:hover {
+  transform: scale(1.18);
+  color: #f472b6;
+}
+
+.heart-btn.filled {
+  color: #f43f5e;
+  text-shadow: 0 0 10px rgba(244, 63, 94, 0.5);
+}
+
+.review-hearts {
+  color: #f43f5e;
+  font-size: 1.15rem;
+  letter-spacing: 2px;
+}
+
+.review-hearts .empty-hearts {
+  color: #5b5475;
 }
