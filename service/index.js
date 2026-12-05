@@ -1,17 +1,15 @@
 // Initialize Google Gemini
-const {GoogleGenAI} = require('@google/genai');
-const ai = process.env.GEMINI_API_KEY ? new GoogleGenAI({apiKey: process.env.GEMINI_API_KEY}) : null;
+const { GoogleGenAI } = require('@google/genai');
+const ai = process.env.GEMINI_API_KEY ? new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }) : null;
 
 const cookieParser = require('cookie-parser');
 const bcrypt = require('bcryptjs');
 const express = require('express');
 const uuid = require('uuid');
+const DB = require('./database.js');
 const app = express();
 
 const authCookieName = 'token';
-let users = [];
-let savedIdeas = [];
-let reviews = [];
 
 // Must default to port 4000 for Startup Service
 const port = process.argv.length > 2 ? process.argv[2] : 4000;
@@ -25,60 +23,57 @@ app.use('/api', apiRouter);
 
 // Register new user
 apiRouter.post('/auth/create', async (req, res) => {
-  const {username, email, password} = req.body;
-  
+  const { username, email, password } = req.body;
+
   if (!username || !email || !password) {
-    return res.status(400).send({msg: 'Username, email, and password are required'})
+    return res.status(400).send({ msg: 'Username, email, and password are required' });
   }
 
-  const normalizedUser = username.trim().toLowerCase();
-  const normalizedEmail = email.trim().toLowerCase();
-
-  if (users.find((u) => u.username.toLowerCase() === normalizedUser)){
-    return res.status(409).send({msg: 'Username already taken'});
+  if (await DB.getUserByUsername(username)) {
+    return res.status(409).send({ msg: 'Username already taken' });
   }
-  if (users.find((u) => u.email.toLowerCase() === normalizedEmail)){
-    return res.status(409).send({msg: 'Email already registered'})
+  if (await DB.getUserByEmail(email)) {
+    return res.status(409).send({ msg: 'Email already registered' });
   }
 
   const passwordHash = await bcrypt.hash(password, 10);
   const user = {
     username: username.trim(),
-    email: normalizedEmail,
+    usernameLower: username.trim().toLowerCase(),
+    email: email.trim().toLowerCase(),
     password: passwordHash,
     token: uuid.v4(),
   };
-  users.push(user);
+  await DB.addUser(user);
 
   setAuthCookie(res, user.token);
-  res.send({username: user.username, email: user.email});
+  res.send({ username: user.username, email: user.email });
 });
 
 // Login existing user via username + password
 apiRouter.post('/auth/login', async (req, res) => {
-  const {username, password} = req.body;
+  const { username, password } = req.body;
 
-  if (!username || !password){
-    return res.status(400).send({msg: 'Username and password are required'});
+  if (!username || !password) {
+    return res.status(400).send({ msg: 'Username and password are required' });
   }
 
-  const user = users.find(
-    (u) => u.username.toLowerCase() === username.trim().toLowerCase()
-  );
-  
-  if (user && (await bcrypt.compare(req.body.password, user.password))) {
-    user.token = uuid.v4();
-    setAuthCookie(res, user.token);
-    return res.send({username: user.username, email: user.email});
+  const user = await DB.getUserByUsername(username);
+
+  if (user && (await bcrypt.compare(password, user.password))) {
+    const token = uuid.v4();
+    await DB.updateUserToken(user.username, token);
+    setAuthCookie(res, token);
+    return res.send({ username: user.username, email: user.email });
   }
   res.status(401).send({ msg: 'Invalid username or Password' });
 });
 
 // Logout user
 apiRouter.delete('/auth/logout', async (req, res) => {
-  const user = await findUser('token', req.cookies[authCookieName]);
+  const user = await DB.getUserByToken(req.cookies[authCookieName]);
   if (user) {
-    delete user.token;
+    await DB.updateUserToken(user.username, null);
   }
   res.clearCookie(authCookieName);
   res.status(204).end();
@@ -86,7 +81,7 @@ apiRouter.delete('/auth/logout', async (req, res) => {
 
 // Auth middleware for protected routes
 const verifyAuth = async (req, res, next) => {
-  const user = await findUser('token', req.cookies[authCookieName]);
+  const user = await DB.getUserByToken(req.cookies[authCookieName]);
   if (user) {
     req.user = user;
     next();
@@ -95,16 +90,15 @@ const verifyAuth = async (req, res, next) => {
   }
 };
 
-// Generate a date idea from quiz answers and save it to savedIdeas
+// Generate a date idea from quiz answers and save it to MongoDB
 apiRouter.post('/quiz/recommend', verifyAuth, async (req, res) => {
-  const {answers} = req.body;
-  const userExistingTitles = savedIdeas
-    .filter((i) => i.owner === req.user.username)
-    .map((i) => i.title);
-  
+  const { answers } = req.body;
+  const userIdeas = await DB.getIdeasByOwner(req.user.username);
+  const userExistingTitles = userIdeas.map((i) => i.title);
+
   let generatedIdea = null;
 
-  //1. Try Gemini first so ideas are unique every time
+  // 1. Try Gemini first so ideas are unique every time
   if (ai) {
     const prompt = `Suggest a creative, specific date idea based on these preferences:
       - Vibe: ${answers?.vibe || 'Any'}
@@ -142,7 +136,7 @@ apiRouter.post('/quiz/recommend', verifyAuth, async (req, res) => {
             estimatedCost: parsed.estimatedCost || answers?.budget || 'Varies',
             proTip: parsed.proTip || '',
           };
-          break; // Stop trying once a model succeeds
+          break;
         }
       } catch (err) {
         console.error(`Gemini (${modelName}) failed:`, err.message);
@@ -150,7 +144,7 @@ apiRouter.post('/quiz/recommend', verifyAuth, async (req, res) => {
     }
   }
 
-  //2. Fallback to set ideas if Gemini fails
+  // 2. Fallback to set ideas if Gemini fails
   if (!generatedIdea) {
     const DATE_IDEAS = [
       {
@@ -206,15 +200,16 @@ apiRouter.post('/quiz/recommend', verifyAuth, async (req, res) => {
     );
     const pool = unseenIdeas.length > 0 ? unseenIdeas : DATE_IDEAS;
 
-    const matching = pool.map((idea) => {
-      let score = 0;
-      if (idea.budget === answers?.budget) score += 3;
-      if (idea.vibe === answers?.vibe) score += 2;
-      if (idea.setting === answers?.setting || answers?.setting === 'Either works!') score += 1;
-      return { ...idea, score };
-    }).sort((a, b) => b.score - a.score);
+    const matching = pool
+      .map((idea) => {
+        let score = 0;
+        if (idea.budget === answers?.budget) score += 3;
+        if (idea.vibe === answers?.vibe) score += 2;
+        if (idea.setting === answers?.setting || answers?.setting === 'Either works!') score += 1;
+        return { ...idea, score };
+      })
+      .sort((a, b) => b.score - a.score);
 
-    // Pick randomly among the top matches so "Generate Another" still varies
     const topScore = matching[0].score;
     const topMatches = matching.filter((m) => m.score === topScore);
     generatedIdea = topMatches[Math.floor(Math.random() * topMatches.length)];
@@ -229,39 +224,31 @@ apiRouter.post('/quiz/recommend', verifyAuth, async (req, res) => {
     proTip: generatedIdea.proTip,
   };
 
-  const alreadySaved = savedIdeas.some(
-    (idea) =>
-      idea.owner === req.user.username &&
-      idea.title.trim().toLowerCase() === newIdea.title.toLowerCase()
-  );
-
+  const alreadySaved = await DB.findUserIdeaByTitle(req.user.username, newIdea.title);
   if (!alreadySaved) {
-    savedIdeas.unshift(newIdea);
+    await DB.addIdea(newIdea);
   }
 
   res.send(newIdea);
 });
 
-// Protected application endpoints (replace localStorage state)
-apiRouter.get('/ideas', verifyAuth, (req, res) => {
-  res.send(savedIdeas.filter((idea) => idea.owner === req.user.username));
+// Get saved ideas for the logged-in user
+apiRouter.get('/ideas', verifyAuth, async (req, res) => {
+  const ideas = await DB.getIdeasByOwner(req.user.username);
+  res.send(ideas);
 });
 
-apiRouter.post('/ideas', verifyAuth, (req, res) => {
-  const {title, description, estimatedCost, proTip} = req.body;
+// Save a date idea from a community review
+apiRouter.post('/ideas', verifyAuth, async (req, res) => {
+  const { title, description, estimatedCost, proTip } = req.body;
 
-  if (!title || !title.trim()){
-    return res.status(400).send({msg: 'Title is required'});
+  if (!title || !title.trim()) {
+    return res.status(400).send({ msg: 'Title is required' });
   }
 
-  const normalizedTitle = title.trim().toLowerCase();
-  const alreadySaved = savedIdeas.some(
-    (idea) =>
-      idea.owner === req.user.username && idea.title.trim().toLowerCase() === normalizedTitle
-  );
-
-  if (alreadySaved){
-    return res.status(409).send({msg: 'Idea already saved!'});
+  const alreadySaved = await DB.findUserIdeaByTitle(req.user.username, title);
+  if (alreadySaved) {
+    return res.status(409).send({ msg: 'Idea already saved!' });
   }
 
   const newIdea = {
@@ -273,24 +260,26 @@ apiRouter.post('/ideas', verifyAuth, (req, res) => {
     proTip: proTip || '',
   };
 
-  savedIdeas.unshift(newIdea);
+  await DB.addIdea(newIdea);
   res.send(newIdea);
 });
 
-//Delete a saved idea by id
-apiRouter.delete('/ideas/:id', verifyAuth, (req, res) => {
-  savedIdeas = savedIdeas.filter(
-    (idea) => !(idea.id === req.params.id && idea.owner === req.user.username)
-  );
-  res.send(savedIdeas.filter((idea) => idea.owner === req.user.username));
+// Delete a saved idea by id
+apiRouter.delete('/ideas/:id', verifyAuth, async (req, res) => {
+  await DB.deleteIdea(req.params.id, req.user.username);
+  const ideas = await DB.getIdeasByOwner(req.user.username);
+  res.send(ideas);
 });
 
-apiRouter.get('/reviews', verifyAuth, (_req, res) => {
+// Get all community reviews
+apiRouter.get('/reviews', verifyAuth, async (_req, res) => {
+  const reviews = await DB.getAllReviews();
   res.send(reviews);
 });
 
-apiRouter.post('/reviews', verifyAuth, (req, res) => {
-  const {ideaTitle, description, estimatedCost, proTip, rating, comment} = req.body;
+// Create a new review
+apiRouter.post('/reviews', verifyAuth, async (req, res) => {
+  const { ideaTitle, description, estimatedCost, proTip, rating, comment } = req.body;
   const newReview = {
     id: uuid.v4(),
     author: req.user.username,
@@ -298,41 +287,45 @@ apiRouter.post('/reviews', verifyAuth, (req, res) => {
     description: description || '',
     estimatedCost: estimatedCost || '',
     proTip: proTip || '',
-    rating,
+    rating: Number(rating),
     comment,
     likes: [],
     dislikes: [],
   };
-  reviews.unshift(newReview);
+  await DB.addReview(newReview);
+  const reviews = await DB.getAllReviews();
   res.send(reviews);
 });
 
-apiRouter.post('/reviews/:id/vote', verifyAuth, (req, res) => {
-  const {type} = req.body; // 'like' or 'dislike'
-  const review = reviews.find((r) => r.id === req.params.id);
+// Toggle like / dislike on a review
+apiRouter.post('/reviews/:id/vote', verifyAuth, async (req, res) => {
+  const { type } = req.body;
+  const review = await DB.getReviewById(req.params.id);
 
-  if(!review){
-    return res.status(404).send({msg: 'Review not found'});
+  if (!review) {
+    return res.status(404).send({ msg: 'Review not found' });
   }
 
-  review.likes = review.likes || [];
-  review.dislikes = review.dislikes || [];
+  let likes = review.likes || [];
+  let dislikes = review.dislikes || [];
 
   const username = req.user.username;
-  const alreadyLiked = review.likes.includes(username);
-  const alreadyDisliked = review.dislikes.includes(username);
+  const alreadyLiked = likes.includes(username);
+  const alreadyDisliked = dislikes.includes(username);
 
-  review.likes = review.likes.filter((u) => u !== username);
-  review.dislikes = review.dislikes.filter((u) => u !== username);
+  likes = likes.filter((u) => u !== username);
+  dislikes = dislikes.filter((u) => u !== username);
 
-  if (type === 'like' && !alreadyLiked){
-    review.likes.push(username);
-  } else if (type === 'dislike' && !alreadyDisliked){
-    review.dislikes.push(username);
+  if (type === 'like' && !alreadyLiked) {
+    likes.push(username);
+  } else if (type === 'dislike' && !alreadyDisliked) {
+    dislikes.push(username);
   }
 
+  await DB.updateReviewVotes(req.params.id, likes, dislikes);
+  const reviews = await DB.getAllReviews();
   res.send(reviews);
-})
+});
 
 app.use((err, _req, res, _next) => {
   res.status(500).send({ type: err.name, message: err.message });
@@ -341,22 +334,6 @@ app.use((err, _req, res, _next) => {
 app.use((_req, res) => {
   res.sendFile('index.html', { root: 'public' });
 });
-
-async function createUser(email, password) {
-  const passwordHash = await bcrypt.hash(password, 10);
-  const user = {
-    email,
-    password: passwordHash,
-    token: uuid.v4(),
-  };
-  users.push(user);
-  return user;
-}
-
-async function findUser(field, value) {
-  if (!value) return null;
-  return users.find((u) => u[field] === value);
-}
 
 function setAuthCookie(res, authToken) {
   res.cookie(authCookieName, authToken, {
