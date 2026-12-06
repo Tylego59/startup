@@ -46,7 +46,7 @@ function getUserByEmail(email) {
 }
 
 function getUserByToken(token) {
-  if (!token || typeof token !== 'string') return null;
+  if (!token || typeof token !== 'string' || !token.trim()) return null;
   return userCollection.findOne({ token });
 }
 
