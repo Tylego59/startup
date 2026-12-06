@@ -9,28 +9,44 @@ const userCollection = db.collection('user');
 const ideaCollection = db.collection('idea');
 const reviewCollection = db.collection('review');
 
-//Verify connection on startup
-(async function testConnection(){
-    try{
-        await db.command({ping: 1});
-        console.log(`Connected to MongoDB at ${config.hostname}`);
+let dbReady = false;
+
+function isDbConnected() {
+  return dbReady;
+}
+
+// Connect with retry resilience and ensure unique indexes
+(async function initDatabase() {
+  while (!dbReady) {
+    try {
+      await client.connect();
+      await db.command({ ping: 1 });
+      await userCollection.createIndex({ usernameLower: 1 }, { unique: true });
+      await userCollection.createIndex({ email: 1 }, { unique: true });
+      await ideaCollection.createIndex({ owner: 1, title: 1 }, { unique: true });
+      dbReady = true;
+      console.log(`Connected to MongoDB at ${config.hostname}`);
     } catch (ex) {
-        console.log(`Unable to connect to database with ${url} because ${ex.message}`);
-        process.exit(1);
+      dbReady = false;
+      console.error(`Unable to connect to database with ${url} because ${ex.message}. Retrying in 5s...`);
+      await new Promise((resolve) => setTimeout(resolve, 5000));
     }
+  }
 })();
 
 // --- Users ---
 function getUserByUsername(username) {
+  if (!username) return null;
   return userCollection.findOne({ usernameLower: username.trim().toLowerCase() });
 }
 
 function getUserByEmail(email) {
+  if (!email) return null;
   return userCollection.findOne({ email: email.trim().toLowerCase() });
 }
 
 function getUserByToken(token) {
-  if (!token) return null;
+  if (!token || typeof token !== 'string') return null;
   return userCollection.findOne({ token });
 }
 
@@ -71,6 +87,7 @@ function getAllReviews() {
 }
 
 function getReviewById(id) {
+  if (!id) return null;
   return reviewCollection.findOne({ id });
 }
 
@@ -83,17 +100,18 @@ async function updateReviewVotes(id, likes, dislikes) {
 }
 
 module.exports = {
-    getUserByUsername,
-    getUserByEmail,
-    getUserByToken,
-    addUser,
-    updateUserToken,
-    getIdeasByOwner,
-    findUserIdeaByTitle,
-    addIdea,
-    deleteIdea,
-    getAllReviews,
-    getReviewById,
-    addReview,
-    updateReviewVotes,
-}
+  isDbConnected,
+  getUserByUsername,
+  getUserByEmail,
+  getUserByToken,
+  addUser,
+  updateUserToken,
+  getIdeasByOwner,
+  findUserIdeaByTitle,
+  addIdea,
+  deleteIdea,
+  getAllReviews,
+  getReviewById,
+  addReview,
+  updateReviewVotes,
+};

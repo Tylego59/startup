@@ -21,6 +21,14 @@ app.use(express.static('public'));
 const apiRouter = express.Router();
 app.use('/api', apiRouter);
 
+// Return 503 if MongoDB is temporarily unavailable
+apiRouter.use((_req, res, next) => {
+  if (!DB.isDbConnected()) {
+    return res.status(503).send({ msg: 'Database temporarily unavailable. Please try again shortly.' });
+  }
+  next();
+});
+
 // Register new user
 apiRouter.post('/auth/create', async (req, res) => {
   const { username, email, password } = req.body;
