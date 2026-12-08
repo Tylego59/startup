@@ -366,10 +366,6 @@ function setAuthCookie(res, authToken) {
   });
 }
 
-app.listen(port, () => {
-  console.log(`Startup service listening on port ${port}`);
-});
-
 const httpService = app.listen(port, () => {
   console.log(`Startup service listening on port ${port}`);
 });
