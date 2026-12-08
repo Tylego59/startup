@@ -37,6 +37,17 @@ export function Friends() {
   useEffect(() => {
     const protocol = window.location.protocol === 'http:' ? 'ws' : 'wss';
     const socket = new WebSocket(`${protocol}://${window.location.host}/ws`);
+    let clearTimer = null;
+
+    function showTemporaryNotification(text) {
+      setLiveNotification(text);
+      if (clearTimer) {
+        clearTimeout(clearTimer);
+      }
+      clearTimer = setTimeout(() => {
+        setLiveNotification('');
+      }, 7000);
+    }
 
     socket.onopen = () => {
       setWsConnected(true);
@@ -53,11 +64,11 @@ export function Friends() {
           setReviews(msg.reviews);
         }
         if (msg.type === 'reviewAdded') {
-          setLiveNotification(
+          showTemporaryNotification(
             `🔴 Live: ${msg.author} just rated "${msg.ideaTitle}" ${msg.rating}/5 hearts!`
           );
         } else if (msg.type === 'reviewVoted') {
-          setLiveNotification(
+          showTemporaryNotification(
             `🔴 Live: ${msg.author} reacted to "${msg.ideaTitle}"`
           );
         }
@@ -67,6 +78,9 @@ export function Friends() {
     };
 
     return () => {
+      if (clearTimer) {
+        clearTimeout(clearTimer);
+      }
       socket.close();
     };
   }, []);

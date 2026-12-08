@@ -304,7 +304,7 @@ apiRouter.post('/reviews', verifyAuth, async (req, res) => {
   await DB.addReview(newReview);
   const reviews = await DB.getAllReviews();
   wsServer.broadcast({
-    type: 'reveiwAdded',
+    type: 'reviewAdded',
     author: req.user.username,
     ideaTitle,
     rating: Number(rating),
