@@ -9,6 +9,8 @@ export function Friends() {
   const [comment, setComment] = useState('');
   const [selectedReviewId, setSelectedReviewId] = useState(null);
   const [error, setError] = useState('');
+  const [wsConnected, setWsConnected] = useState(false);
+  const [liveNotification, setLiveNotification] = useState('');
 
   useEffect(() => {
     fetch('/api/reviews')
@@ -30,6 +32,43 @@ export function Friends() {
         }
       })
       .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    const protocol = window.location.protocol === 'http:' ? 'ws' : 'wss';
+    const socket = new WebSocket(`${protocol}://${window.location.host}/ws`);
+
+    socket.onopen = () => {
+      setWsConnected(true);
+    };
+
+    socket.onclose = () => {
+      setWsConnected(false);
+    };
+
+    socket.onmessage = (event) => {
+      try {
+        const msg = JSON.parse(event.data);
+        if (msg.reviews) {
+          setReviews(msg.reviews);
+        }
+        if (msg.type === 'reviewAdded') {
+          setLiveNotification(
+            `🔴 Live: ${msg.author} just rated "${msg.ideaTitle}" ${msg.rating}/5 hearts!`
+          );
+        } else if (msg.type === 'reviewVoted') {
+          setLiveNotification(
+            `🔴 Live: ${msg.author} reacted to "${msg.ideaTitle}"`
+          );
+        }
+      } catch (err) {
+        console.error('WebSocket message error:', err);
+      }
+    };
+
+    return () => {
+      socket.close();
+    };
   }, []);
 
   async function handleSubmit(e) {
@@ -143,6 +182,26 @@ export function Friends() {
         <p className="text-white">
           Shared date ideas from the community. Click any review card to see the full date details!
         </p>
+
+        <div className="d-flex justify-content-center align-items-center gap-2 mb-3">
+          <span
+            className="badge"
+            style={{
+              backgroundColor: wsConnected ? 'rgba(16, 185, 129, 0.18)' : 'rgba(245, 158, 11, 0.18)',
+              border: `1px solid ${wsConnected ? 'rgba(16, 185, 129, 0.45)' : 'rgba(245, 158, 11, 0.45)'}`,
+              color: wsConnected ? '#a7f3d0' : '#fde68a',
+              padding: '0.4rem 0.75rem',
+            }}
+          >
+            {wsConnected ? '● Live Feed Connected' : '○ Connecting to Live Feed...'}
+          </span>
+        </div>
+
+        {liveNotification && (
+          <div className="alert alert-info py-2 px-3 my-2">
+            {liveNotification}
+          </div>
+        )}
 
         {error && <div className="alert alert-warning">{error}</div>}
 

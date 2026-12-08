@@ -8,6 +8,7 @@ const express = require('express');
 const uuid = require('uuid');
 const DB = require('./database.js');
 const app = express();
+const{peerProxy} = require('./peerProxy.js');
 
 const authCookieName = 'token';
 
@@ -302,6 +303,13 @@ apiRouter.post('/reviews', verifyAuth, async (req, res) => {
   };
   await DB.addReview(newReview);
   const reviews = await DB.getAllReviews();
+  wsServer.broadcast({
+    type: 'reveiwAdded',
+    author: req.user.username,
+    ideaTitle,
+    rating: Number(rating),
+    reviews,
+  });
   res.send(reviews);
 });
 
@@ -332,6 +340,13 @@ apiRouter.post('/reviews/:id/vote', verifyAuth, async (req, res) => {
 
   await DB.updateReviewVotes(req.params.id, likes, dislikes);
   const reviews = await DB.getAllReviews();
+  wsServer.broadcast({
+    type: 'reviewVoted',
+    author: req.user.username,
+    ideaTitle: review.ideaTitle,
+    voteType: type,
+    reviews,
+  });
   res.send(reviews);
 });
 
@@ -354,3 +369,9 @@ function setAuthCookie(res, authToken) {
 app.listen(port, () => {
   console.log(`Startup service listening on port ${port}`);
 });
+
+const httpService = app.listen(port, () => {
+  console.log(`Startup service listening on port ${port}`);
+});
+
+const wsServer = peerProxy(httpService);
