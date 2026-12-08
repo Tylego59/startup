@@ -11,10 +11,15 @@ import { Ideas } from './ideas/ideas';
 export default function App() {
   const [userName, setUserName] = useState(localStorage.getItem('userName') || '');
   const [authState, setAuthState] = useState(Boolean(localStorage.getItem('userName')));
+  const [menuOpen, setMenuOpen] = useState(false);
 
   function handleAuthChange(newUserName, isAuthenticated){
     setUserName(newUserName);
     setAuthState(isAuthenticated);
+  }
+
+  function closeMenu(){
+    setMenuOpen(false);
   }
   
   return (
@@ -26,28 +31,39 @@ export default function App() {
               <span className="brand-icon">❤️</span>
               <span className="brand-text">Date Generator</span>
             </div>
-            <nav>
+
+            <button
+              type="button"
+              className="menu-toggle"
+              aria-label="Toggle navigation menu"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((prev) => !prev)}
+            >
+              {menuOpen ? '✕' : '☰'}
+            </button>
+
+            <nav className={menuOpen ? 'open' : ''}>
               <ul className="nav-links">
                 <li>
-                  <NavLink to="/" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-                    Login
+                  <NavLink to="/" onClick={closeMenu} className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
+                    {authState ? userName : 'Login'}
                   </NavLink>
                 </li>
           
                 <li>
-                  <NavLink to="/generator" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
+                  <NavLink to="/generator" onClick={closeMenu} className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
                     Generator
                   </NavLink>
                 </li>
 
                 <li>
-                  <NavLink to="/friends" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
+                  <NavLink to="/friends" onClick={closeMenu} className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
                     Friends
                   </NavLink>
                 </li>
                 
                 <li>
-                  <NavLink to="/ideas" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
+                  <NavLink to="/ideas" onClick={closeMenu} className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
                     Saved Ideas
                   </NavLink>
                 </li>
