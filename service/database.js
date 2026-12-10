@@ -99,6 +99,83 @@ async function updateReviewVotes(id, likes, dislikes) {
   await reviewCollection.updateOne({ id }, { $set: { likes, dislikes } });
 }
 
+// --- Friends & Requests ---
+async function sendFriendRequest(fromUsername, toUsername) {
+  const sender = await getUserByUsername(fromUsername);
+  const target = await getUserByUsername(toUsername);
+  if (!sender || !target) return { error: 'User not found' };
+  if (sender.usernameLower === target.usernameLower) {
+    return { error: 'You cannot add yourself as a friend' };
+  }
+
+  const targetFriends = target.friends || [];
+  if (targetFriends.includes(sender.username)) {
+    return { error: `You are already friends with ${target.username}` };
+  }
+
+  // If the target already sent a request to the sender, auto-accept both sides
+  const senderRequests = sender.friendRequests || [];
+  if (senderRequests.includes(target.username)) {
+    await acceptFriendRequest(sender.username, target.username);
+    return { autoAccepted: true, targetUsername: target.username };
+  }
+
+  const targetRequests = target.friendRequests || [];
+  if (targetRequests.includes(sender.username)) {
+    return { error: `Friend request already sent to ${target.username}` };
+  }
+
+  await userCollection.updateOne(
+    { usernameLower: target.usernameLower },
+    { $addToSet: { friendRequests: sender.username } }
+  );
+  return { sent: true, targetUsername: target.username };
+}
+
+async function acceptFriendRequest(currentUsername, requesterUsername) {
+  const current = await getUserByUsername(currentUsername);
+  const requester = await getUserByUsername(requesterUsername);
+  if (!current || !requester) return false;
+
+  await userCollection.updateOne(
+    { usernameLower: current.usernameLower },
+    {
+      $pull: { friendRequests: requester.username },
+      $addToSet: { friends: requester.username },
+    }
+  );
+  await userCollection.updateOne(
+    { usernameLower: requester.usernameLower },
+    {
+      $pull: { friendRequests: current.username },
+      $addToSet: { friends: current.username },
+    }
+  );
+  return true;
+}
+
+async function declineFriendRequest(currentUsername, requesterUsername) {
+  await userCollection.updateOne(
+    { usernameLower: currentUsername.trim().toLowerCase() },
+    { $pull: { friendRequests: requesterUsername } }
+  );
+}
+
+async function removeFriend(currentUsername, friendUsername) {
+  const current = await getUserByUsername(currentUsername);
+  const friend = await getUserByUsername(friendUsername);
+  if (!current || !friend) return;
+
+  await userCollection.updateOne(
+    { usernameLower: current.usernameLower },
+    { $pull: { friends: friend.username } }
+  );
+  await userCollection.updateOne(
+    { usernameLower: friend.usernameLower },
+    { $pull: { friends: current.username } }
+  );
+}
+
 module.exports = {
   isDbConnected,
   getUserByUsername,
@@ -114,4 +191,8 @@ module.exports = {
   getReviewById,
   addReview,
   updateReviewVotes,
+  sendFriendRequest,
+  acceptFriendRequest,
+  declineFriendRequest,
+  removeFriend,
 };
